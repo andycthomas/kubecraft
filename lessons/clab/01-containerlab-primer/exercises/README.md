@@ -31,7 +31,7 @@ cd lessons/clab/01-containerlab-primer
    ```
    show version
    show interface brief
-   show system information
+   show platform chassis
    ```
 
 5. Exit and connect to `srl2`, verify it's also running:
@@ -63,8 +63,8 @@ Create a file `exercises/exercise1-output.md` with:
 2. Create a new topology file `exercises/three-node.clab.yml` with:
    - Three SR Linux nodes: `srl1`, `srl2`, `srl3`
    - Linear connectivity: srl1 -- srl2 -- srl3
-   - Use interface `e1-1` for srl1-srl2 link
-   - Use interface `e1-2` for srl2-srl3 link
+   - srl1-srl2 link: `e1-1` on both nodes
+   - srl2-srl3 link: `e1-2` on srl2, `e1-1` on srl3
 
 3. Deploy your topology:
    ```bash
@@ -88,7 +88,7 @@ Your topology should look like:
 
 ```mermaid
 graph LR
-    srl1[srl1] -- e1-1 --- srl2[srl2] -- e1-2 --- srl3[srl3]
+    srl1[srl1] -- "e1-1 ---- e1-1" --- srl2[srl2] -- "e1-2 ---- e1-1" --- srl3[srl3]
 ```
 
 ### Deliverables
@@ -301,6 +301,26 @@ docker exec -it clab-broken-lab-srl1 sr_cli -c "show interface brief"
 
 ---
 
+## Extreme Challenge 1: Full-Mesh Topology
+
+**Objective:** Design and deploy a 4-node SR Linux full mesh from scratch.
+
+**Scenario:** Create a topology file with 4 SR Linux nodes where every node is directly connected to every other node. That means 6 links total. Choose your own interface assignments, ensuring no conflicts. Write the complete YAML from an empty file -- do not copy an existing topology.
+
+**Success criteria:** All 4 nodes running, all 6 links showing `oper: up` on both sides, verified via `show interface brief` on each node. Each node should have exactly 3 interfaces up.
+
+---
+
+## Extreme Challenge 2: Startup Config Authoring
+
+**Objective:** Write SR Linux startup configuration files from scratch and deploy a topology that boots fully configured.
+
+**Scenario:** Create a 2-node topology where each SR Linux node boots with a startup config that pre-configures: interface IPs, interface descriptions, and a custom system hostname. Use the `startup-config` field in the topology YAML to reference your config files. When the lab deploys, the interfaces should already have IPs assigned -- no manual CLI or gNMIc needed post-deploy.
+
+**Success criteria:** Deploy the lab and immediately (with zero post-deploy steps) verify that `show interface ethernet-1/1 detail` shows the configured IP and description, and `show version` shows your custom hostname on each node. Ping between nodes using the IPs you assigned in the startup configs.
+
+---
+
 ## Cleanup
 
 After completing all exercises:
@@ -330,6 +350,8 @@ pytest tests/ -v
 - [ ] Exercise 5: Created mixed network/Linux topology
 - [ ] Exercise 6: Diagnosed and fixed a stopped container
 - [ ] Exercise 7: Diagnosed and fixed a missing link
+- [ ] Extreme Challenge 1: Built and deployed a 4-node full-mesh topology
+- [ ] Extreme Challenge 2: Authored startup configs with pre-applied IPs and hostnames
 
 ## Next Steps
 
